@@ -1,0 +1,648 @@
+﻿<Window x:Class="PsdQuickExporter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PrismPSD"
+        Icon="Assets/app.ico"
+        Width="480"
+        Height="500"
+        MinWidth="440"
+        MinHeight="460"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanMinimize"
+        AllowDrop="True"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        DragEnter="Window_DragEnter"
+        Drop="Window_Drop">
+    <Window.Resources>
+        <SolidColorBrush x:Key="ShellBgStart" Color="#0D0F17" />
+        <SolidColorBrush x:Key="ShellBgEnd" Color="#090A10" />
+        <SolidColorBrush x:Key="CardBg" Color="#141722" />
+        <SolidColorBrush x:Key="InnerBg" Color="#0E1018" />
+        <SolidColorBrush x:Key="ControlBg" Color="#1D2131" />
+        <SolidColorBrush x:Key="ControlHover" Color="#272C40" />
+        <SolidColorBrush x:Key="SegmentActiveBg" Color="#252B40" />
+        <SolidColorBrush x:Key="LoadingBg" Color="#111F36" />
+        <SolidColorBrush x:Key="TextPrimary" Color="#F5F5F7" />
+        <SolidColorBrush x:Key="TextSecondary" Color="#8E93A6" />
+
+        <!-- Borderless Rounded Pill Button -->
+        <Style x:Key="PillButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="Background" Value="{DynamicResource ControlBg}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="13,7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="11"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHover}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary Apple Blue Pill Button -->
+        <Style x:Key="PrimaryPillButton" TargetType="Button" BasedOn="{StaticResource PillButton}">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="20,10" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                CornerRadius="13"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#0A84FF" Offset="0" />
+                                    <GradientStop Color="#38BDF8" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.92" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Ready Auto-Export Toggle Pill -->
+        <Style x:Key="ReadyToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="Background" Value="{DynamicResource ControlBg}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="12"
+                                Padding="{TemplateBinding Padding}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="Dot"
+                                         Width="7"
+                                         Height="7"
+                                         Fill="#6B7280"
+                                         Margin="0,0,6,0" />
+                                <TextBlock x:Name="Txt" Text="Ready" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHover}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#123828" />
+                                <Setter TargetName="Dot" Property="Fill" Value="#34D399" />
+                                <Setter Property="Foreground" Value="#34D399" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Window Chrome Circular Button -->
+        <Style x:Key="ChromeButton" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="Background" Value="{DynamicResource ControlBg}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Apple Segmented RadioButton (No stroke) -->
+        <Style x:Key="SegmentRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd"
+                                Background="Transparent"
+                                CornerRadius="10"
+                                Padding="12,8"
+                                Margin="2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SegmentActiveBg}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </Window.Resources>
+
+    <!-- Outer Floating Borderless Shell (Zero Stroke) -->
+    <Border Margin="12" CornerRadius="24" BorderThickness="0" Background="{DynamicResource ShellBgStart}">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.6" Color="#000000" />
+        </Border.Effect>
+
+        <Grid Margin="18,16,18,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Top Bar -->
+            <Grid Grid.Row="0" Margin="0,0,0,14" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image x:Name="AppLogoImage"
+                           Source="Assets/logo-dark.png"
+                           Width="30"
+                           Height="30"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           Margin="0,0,10,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="PrismPSD"
+                                   Foreground="{DynamicResource TextPrimary}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold" />
+                        <TextBlock x:Name="ActivePresetLabel"
+                                   Text="JPG 100% • Same folder"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   FontSize="10.5" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ToggleButton x:Name="ReadyToggle"
+                                  Style="{StaticResource ReadyToggleStyle}"
+                                  ToolTip="Auto-export immediately when PSD files are dropped"
+                                  Margin="0,0,6,0"
+                                  Checked="ReadyToggle_Changed"
+                                  Unchecked="ReadyToggle_Changed" />
+                    <Button x:Name="SettingsButton"
+                            Style="{StaticResource ChromeButton}"
+                            Content="⚙"
+                            FontSize="13.5"
+                            ToolTip="Settings"
+                            Margin="0,0,6,0"
+                            Click="SettingsButton_Click" />
+                    <Button Style="{StaticResource ChromeButton}"
+                            Content="─"
+                            ToolTip="Minimize"
+                            Margin="0,0,6,0"
+                            Click="MinimizeButton_Click" />
+                    <Button Style="{StaticResource ChromeButton}"
+                            Content="✕"
+                            ToolTip="Close"
+                            Click="CloseButton_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- MAIN VIEW (Ultra-clean borderless drop zone + export) -->
+            <Grid x:Name="MainViewGrid" Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0"
+                        Background="{DynamicResource CardBg}"
+                        CornerRadius="18"
+                        BorderThickness="0"
+                        Padding="14"
+                        Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                            <Border DockPanel.Dock="Left"
+                                    Background="{DynamicResource ControlBg}"
+                                    CornerRadius="9"
+                                    Padding="10,4"
+                                    VerticalAlignment="Center">
+                                <TextBlock x:Name="FileCountLabel"
+                                           Text="0 files"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           FontSize="11.5"
+                                           FontWeight="Medium" />
+                            </Border>
+
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="AddFilesButton"
+                                        Style="{StaticResource PillButton}"
+                                        Content="+ Add PSD"
+                                        Padding="11,5"
+                                        FontSize="11.5"
+                                        Margin="0,0,6,0"
+                                        Click="AddFilesButton_Click" />
+                                <Button x:Name="ClearFilesButton"
+                                        Style="{StaticResource PillButton}"
+                                        Content="Clear"
+                                        Padding="11,5"
+                                        FontSize="11.5"
+                                        Click="ClearFilesButton_Click" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border Grid.Row="1"
+                                Background="{DynamicResource InnerBg}"
+                                CornerRadius="13"
+                                BorderThickness="0"
+                                Padding="6">
+                            <Grid>
+                                <ListBox x:Name="FileListBox"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Foreground="{DynamicResource TextPrimary}"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding DisplayName}"
+                                                       ToolTip="{Binding Tooltip}"
+                                                       Foreground="{DynamicResource TextPrimary}"
+                                                       FontSize="12.5"
+                                                       Padding="6,4" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                                <StackPanel x:Name="EmptyStatePanel"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center"
+                                            IsHitTestVisible="False">
+                                    <TextBlock Text="Drop PSD files here"
+                                               Foreground="{DynamicResource TextPrimary}"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock x:Name="EmptyHintLabel"
+                                               Text="Enable Ready for instant auto-export"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               FontSize="11.5"
+                                               Margin="0,4,0,0"
+                                               HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Loading Progress Bar (Borderless Rounded) -->
+                <Border x:Name="ExportLoadingPanel"
+                        Grid.Row="1"
+                        Background="{DynamicResource LoadingBg}"
+                        CornerRadius="14"
+                        BorderThickness="0"
+                        Padding="14,10"
+                        Margin="0,0,0,12"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,7">
+                            <TextBlock x:Name="ExportProgressStatusLabel"
+                                       DockPanel.Dock="Left"
+                                       Text="Exporting..."
+                                       Foreground="{DynamicResource TextPrimary}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold" />
+                            <TextBlock x:Name="ExportProgressPercentLabel"
+                                       DockPanel.Dock="Right"
+                                       Text="0%"
+                                       Foreground="#38BDF8"
+                                       FontSize="12"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Right" />
+                        </DockPanel>
+                        <ProgressBar x:Name="ExportProgressBar"
+                                     Height="6"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Background="#0B1322"
+                                     Foreground="#0A84FF"
+                                     BorderThickness="0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Bottom Action Bar -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="StatusLabel"
+                               Grid.Column="0"
+                               Text=""
+                               Foreground="{DynamicResource TextSecondary}"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="4,0,12,0" />
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button x:Name="OpenFolderButton"
+                                Style="{StaticResource PillButton}"
+                                Content="Open Folder"
+                                Padding="14,10"
+                                IsEnabled="False"
+                                Margin="0,0,8,0"
+                                Click="OpenFolderButton_Click" />
+                        <Button x:Name="ExportButton"
+                                Style="{StaticResource PrimaryPillButton}"
+                                Content="Export Now"
+                                IsEnabled="False"
+                                Click="ExportButton_Click" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <!-- SETTINGS VIEW (All settings neatly tucked away, zero strokes, all rounded) -->
+            <Grid x:Name="SettingsViewGrid" Grid.Row="1" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <!-- Format Card -->
+                    <Border Background="{DynamicResource CardBg}"
+                            CornerRadius="18"
+                            BorderThickness="0"
+                            Padding="16"
+                            Margin="0,0,0,12">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="Export Format"
+                                           Foreground="{DynamicResource TextPrimary}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           DockPanel.Dock="Left" />
+                                <TextBlock Text="4:4:4 Chroma • Lossless PNG"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           FontSize="11"
+                                           DockPanel.Dock="Right"
+                                           HorizontalAlignment="Right" />
+                            </DockPanel>
+
+                            <Border Background="{DynamicResource InnerBg}"
+                                    CornerRadius="12"
+                                    BorderThickness="0"
+                                    Padding="3">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <RadioButton x:Name="JpgRadio"
+                                                 Grid.Column="0"
+                                                 GroupName="Format"
+                                                 Style="{StaticResource SegmentRadio}"
+                                                 IsChecked="True"
+                                                 Content="JPG"
+                                                 Checked="FormatRadio_Changed" />
+                                    <RadioButton x:Name="PngRadio"
+                                                 Grid.Column="1"
+                                                 GroupName="Format"
+                                                 Style="{StaticResource SegmentRadio}"
+                                                 Content="PNG"
+                                                 Checked="FormatRadio_Changed" />
+                                    <RadioButton x:Name="BothRadio"
+                                                 Grid.Column="2"
+                                                 GroupName="Format"
+                                                 Style="{StaticResource SegmentRadio}"
+                                                 Content="JPG + PNG"
+                                                 Checked="FormatRadio_Changed" />
+                                </Grid>
+                            </Border>
+
+                            <Grid Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="JPG Quality"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,12,0" />
+                                <Slider x:Name="JpgQualitySlider"
+                                        Grid.Column="1"
+                                        Minimum="50"
+                                        Maximum="100"
+                                        Value="100"
+                                        TickFrequency="5"
+                                        IsSnapToTickEnabled="True"
+                                        VerticalAlignment="Center"
+                                        ValueChanged="JpgQualitySlider_ValueChanged" />
+                                <TextBlock x:Name="JpgQualityLabel"
+                                           Grid.Column="2"
+                                           Text="100%"
+                                           Foreground="#38BDF8"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Width="40"
+                                           TextAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,0,0" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Destination Card -->
+                    <Border Background="{DynamicResource CardBg}"
+                            CornerRadius="18"
+                            BorderThickness="0"
+                            Padding="16"
+                            Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Output Destination"
+                                       Foreground="{DynamicResource TextPrimary}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,10" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="SameFolderRadio"
+                                             GroupName="OutputLocation"
+                                             Style="{StaticResource DarkRadio}"
+                                             IsChecked="True"
+                                             Content="Same folder as source"
+                                             Margin="0,0,18,0"
+                                             Checked="CustomFolderRadio_Changed" />
+                                <RadioButton x:Name="CustomFolderRadio"
+                                             GroupName="OutputLocation"
+                                             Style="{StaticResource DarkRadio}"
+                                             Content="Custom folder"
+                                             Checked="CustomFolderRadio_Changed" />
+                            </StackPanel>
+
+                            <Grid x:Name="CustomFolderPanel" Margin="0,10,0,0" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0"
+                                        Background="{DynamicResource InnerBg}"
+                                        CornerRadius="10"
+                                        BorderThickness="0"
+                                        Margin="0,0,8,0">
+                                    <TextBox x:Name="CustomFolderTextBox"
+                                             Background="Transparent"
+                                             Foreground="{DynamicResource TextPrimary}"
+                                             BorderThickness="0"
+                                             Padding="10,7"
+                                             FontSize="12" />
+                                </Border>
+                                <Button x:Name="BrowseFolderButton"
+                                        Grid.Column="1"
+                                        Style="{StaticResource PillButton}"
+                                        Content="Browse..."
+                                        Padding="12,7"
+                                        Click="BrowseFolderButton_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Windows Integration Card -->
+                    <Border Background="{DynamicResource CardBg}"
+                            CornerRadius="18"
+                            BorderThickness="0"
+                            Padding="16"
+                            Margin="0,0,0,12">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                                <TextBlock Text="Appearance"
+                                           Foreground="{DynamicResource TextPrimary}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="Switch between White and Dark mode"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           FontSize="11" />
+                            </StackPanel>
+                            <Border DockPanel.Dock="Right"
+                                    Background="{DynamicResource InnerBg}"
+                                    CornerRadius="12"
+                                    BorderThickness="0"
+                                    Padding="3"
+                                    HorizontalAlignment="Right">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="DarkThemeRadio"
+                                                 GroupName="Theme"
+                                                 Style="{StaticResource SegmentRadio}"
+                                                 IsChecked="True"
+                                                 Content="Dark"
+                                                 Padding="14,6"
+                                                 Checked="ThemeRadio_Changed" />
+                                    <RadioButton x:Name="LightThemeRadio"
+                                                 GroupName="Theme"
+                                                 Style="{StaticResource SegmentRadio}"
+                                                 Content="White"
+                                                 Padding="14,6"
+                                                 Checked="ThemeRadio_Changed" />
+                                </StackPanel>
+                            </Border>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Windows Integration Card -->
+                    <Border Background="{DynamicResource CardBg}"
+                            CornerRadius="18"
+                            BorderThickness="0"
+                            Padding="16">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                                <TextBlock Text="Windows 11 Integration"
+                                           Foreground="{DynamicResource TextPrimary}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="Add PrismPSD to Send To &amp; right-click menu"
+                                           Foreground="{DynamicResource TextSecondary}"
+                                           FontSize="11" />
+                            </StackPanel>
+                            <Button x:Name="SendToButton"
+                                    DockPanel.Dock="Right"
+                                    Style="{StaticResource PillButton}"
+                                    Content="Install Right-Click"
+                                    HorizontalAlignment="Right"
+                                    Click="SendToButton_Click" />
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+
+                <Button Grid.Row="1"
+                        Style="{StaticResource PrimaryPillButton}"
+                        Content="Done"
+                        HorizontalAlignment="Right"
+                        Padding="24,10"
+                        Click="SettingsDoneButton_Click" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

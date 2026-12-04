@@ -1,0 +1,35 @@
+# .NET / Visual Studio / Rider
+bin/
+obj/
+publish/
+out/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Test results
+TestResults/
+coverage*.json
+coverage*.xml
+
+# OS / Misc
+.DS_Store
+Thumbs.db
+*.zip

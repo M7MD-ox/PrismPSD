@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/PsdQuickExporter/PsdQuickExporter.csproj" />
+  <Project Path="tests/PsdQuickExporter.Tests/PsdQuickExporter.Tests.csproj" />
+</Solution>
